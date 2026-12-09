@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0650: Final Coordinates</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- ==================== MAIN MENU ==================== -->
+    <section id="screen-menu" class="screen active">
+      <canvas id="menu-bg-canvas" width="960" height="600" aria-hidden="true"></canvas>
+      <div class="menu-overlay">
+        <div class="menu-card">
+          <div class="game-id-pill">EXPEDITION ID • G0650</div>
+          <h1 class="game-title">FINAL COORDINATES</h1>
+          <p class="game-subtitle">Every clue leads somewhere.</p>
+
+          <div class="menu-actions">
+            <button id="btn-play" type="button" class="btn btn-primary btn-lg">Play Game</button>
+            <button id="btn-level-select" type="button" class="btn btn-secondary">Level Selection</button>
+            <div class="menu-row-split">
+              <button id="btn-how-to" type="button" class="btn btn-secondary">How to Play</button>
+              <button id="btn-sound-menu" type="button" class="btn btn-secondary">Sound: ON</button>
+            </div>
+            <button id="btn-credits" type="button" class="btn btn-ghost">Credits</button>
+          </div>
+
+          <p id="menu-progress-note" class="menu-progress-note">Begin your expedition at Level 1.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL SELECTION ==================== -->
+    <section id="screen-level-select" class="screen">
+      <div class="panel-page">
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">Expedition Map</span>
+            <h2>Select a Level</h2>
+          </div>
+          <div class="header-actions">
+            <button id="btn-reset-progress" type="button" class="btn btn-ghost btn-sm">Reset Progress</button>
+            <button id="btn-back-levels" type="button" class="btn btn-secondary">Back to Menu</button>
+          </div>
+        </header>
+        <div id="level-select-grid" class="level-select-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW TO PLAY ==================== -->
+    <section id="screen-how-to-play" class="screen">
+      <div class="panel-page narrow">
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">Field Manual</span>
+            <h2>How to Play</h2>
+          </div>
+          <button id="btn-back-howto" type="button" class="btn btn-secondary">Back to Menu</button>
+        </header>
+
+        <div class="howto-grid">
+          <div class="howto-box">
+            <h3>Controls</h3>
+            <ul class="key-list">
+              <li><kbd>W A S D</kbd> / <kbd>Arrows</kbd> — Move explorer &amp; navigate terminal grid</li>
+              <li><kbd>E</kbd> — Inspect glowing clues &amp; open Coordinate Terminal</li>
+              <li><kbd>Space</kbd> — Confirm coordinate selection</li>
+              <li><kbd>J</kbd> — Open / close Clue Journal</li>
+              <li><kbd>ESC</kbd> — Pause game / close overlay</li>
+            </ul>
+          </div>
+
+          <div class="howto-box">
+            <h3>Core Objective</h3>
+            <ol class="step-list">
+              <li>Explore each ancient location and collect all hidden clues.</li>
+              <li>Open your <strong>Clue Journal</strong> to read every coordinate constraint.</li>
+              <li>Combine all clues logically to pinpoint one cell on the <strong>8×6 grid</strong> (A–H, 1–6).</li>
+              <li>Remember: <strong>North</strong> is up (Row 1), <strong>South</strong> is down (Row 6), <strong>West</strong> is left (Col A), and <strong>East</strong> is right (Col H).</li>
+            </ol>
+          </div>
+
+          <div class="howto-box">
+            <h3>Hazards &amp; Checkpoints</h3>
+            <p>You begin each level with <strong>3 Health</strong>. Touching patrolling spirits, spinning traps, or active spikes costs 1 Health and returns you to your last safe checkpoint runestone.</p>
+          </div>
+
+          <div class="howto-box">
+            <h3>Scoring System</h3>
+            <ul class="score-info-list">
+              <li>Collecting a clue: <strong>+100 pts</strong></li>
+              <li>Completing a level: <strong>+500 pts</strong></li>
+              <li>First-attempt coordinate solve: <strong>+200 bonus</strong></li>
+              <li>Completing with zero damage: <strong>+150 bonus</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CREDITS ==================== -->
+    <section id="screen-credits" class="screen">
+      <div class="panel-page narrow">
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">G0650</span>
+            <h2>Credits</h2>
+          </div>
+          <button id="btn-back-credits" type="button" class="btn btn-secondary">Back to Menu</button>
+        </header>
+
+        <div class="credits-card">
+          <h3>FINAL COORDINATES (G0650)</h3>
+          <p class="credits-tagline">Every clue leads somewhere.</p>
+          <div class="credits-rows">
+            <div><span>Genre</span><strong>2D Adventure / Logic Puzzle</strong></div>
+            <div><span>Engine &amp; Graphics</span><strong>HTML5 Canvas, Vanilla JS &amp; CSS</strong></div>
+            <div><span>Audio</span><strong>Procedural Web Audio Synthesizer</strong></div>
+            <div><span>Persistence</span><strong>Browser localStorage Save System</strong></div>
+            <div><span>Levels</span><strong>5 Handcrafted Puzzle Environments</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="screen-game" class="screen">
+      <div class="game-frame">
+        <!-- Clean Top HUD Bar (outside canvas so gameplay area is never obscured) -->
+        <header class="hud-bar">
+          <div class="hud-left">
+            <span id="hud-level-num" class="hud-pill level-pill">LVL 1</span>
+            <span id="hud-level-name" class="hud-level-name">The First Discovery</span>
+          </div>
+
+          <div class="hud-center">
+            <div class="hud-stat">
+              <span class="hud-label">Health</span>
+              <span id="hud-health" class="hud-hearts"></span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Clues</span>
+              <span id="hud-clues" class="hud-value">0/3</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Time</span>
+              <span id="hud-timer" class="hud-value">00:00</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Score</span>
+              <span id="hud-score" class="hud-value gold">0</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <button id="btn-hud-journal" type="button" class="btn btn-hud" title="Clue Journal (J)">Journal [J]</button>
+            <button id="btn-hud-sound" type="button" class="btn btn-hud btn-icon" title="Toggle Sound">🔊</button>
+            <button id="btn-hud-pause" type="button" class="btn btn-hud" title="Pause (ESC)">Pause</button>
+          </div>
+        </header>
+
+        <!-- Canvas Stage -->
+        <div class="canvas-stage">
+          <canvas id="game-canvas" width="960" height="600"></canvas>
+
+          <!-- Level 1 Progressive Tutorial Banner -->
+          <div id="tutorial-banner" class="tutorial-banner" role="status">
+            <span class="tutorial-badge">TUTORIAL</span>
+            <span id="tutorial-text"></span>
+          </div>
+
+          <!-- Toast Notification -->
+          <div id="game-toast" class="game-toast" role="status"></div>
+
+          <!-- ==================== MODAL: CLUE JOURNAL ==================== -->
+          <div id="modal-journal" class="modal-backdrop">
+            <div class="modal-card modal-wide">
+              <div class="modal-head">
+                <div>
+                  <span class="eyebrow">Expedition Notes</span>
+                  <h3>Clue Journal</h3>
+                </div>
+                <button id="btn-close-journal" type="button" class="btn btn-secondary btn-sm">Close [J / ESC]</button>
+              </div>
+              <div id="journal-status" class="journal-status"></div>
+              <div id="journal-clues-list" class="journal-clues-list"></div>
+            </div>
+          </div>
+
+          <!-- ==================== MODAL: COORDINATE TERMINAL ==================== -->
+          <div id="modal-terminal" class="modal-backdrop">
+            <div class="modal-card modal-terminal-card">
+              <div class="modal-head">
+                <div>
+                  <span class="eyebrow">Ancient Cartography Terminal</span>
+                  <h3>Select Final Coordinates</h3>
+                </div>
+                <button id="btn-close-terminal" type="button" class="btn btn-ghost btn-sm">Close [ESC]</button>
+              </div>
+
+              <div class="terminal-layout">
+                <div class="terminal-grid-panel">
+                  <div class="compass-bar">
+                    <span>↑ North (Row 1)</span>
+                    <span>← West (Col A) • East (Col H) →</span>
+                    <span>↓ South (Row 6)</span>
+                  </div>
+                  <div id="coord-grid-cells" class="coord-grid-cells"></div>
+                  <div class="terminal-selection-bar">
+                    <div>Selected: <strong id="terminal-selected-coord" class="selected-coord-readout">A1</strong></div>
+                    <button id="btn-confirm-coord" type="button" class="btn btn-primary">Confirm [Space]</button>
+                  </div>
+                  <div id="terminal-feedback" class="terminal-feedback"></div>
+                </div>
+
+                <aside class="terminal-clues-panel">
+                  <h4>Collected Clues</h4>
+                  <ul id="terminal-clues-ref" class="terminal-clues-ref"></ul>
+                </aside>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== MODAL: PAUSE ==================== -->
+          <div id="modal-pause" class="modal-backdrop">
+            <div class="modal-card modal-compact">
+              <span class="eyebrow">Expedition Paused</span>
+              <h3>Take a Breather</h3>
+              <div class="modal-stack">
+                <button id="btn-resume" type="button" class="btn btn-primary">Resume Game</button>
+                <button id="btn-restart-pause" type="button" class="btn btn-secondary">Restart Level</button>
+                <button id="btn-sound-pause" type="button" class="btn btn-secondary">Sound: ON</button>
+                <button id="btn-menu-pause" type="button" class="btn btn-ghost">Main Menu</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== MODAL: GAME OVER ==================== -->
+          <div id="modal-gameover" class="modal-backdrop">
+            <div class="modal-card modal-compact danger-card">
+              <span class="eyebrow">Out of Health</span>
+              <h3>Expedition Failed</h3>
+              <p class="modal-sub">The ancient hazards overwhelmed you before the coordinates could be locked.</p>
+              <div class="modal-stack">
+                <button id="btn-retry-gameover" type="button" class="btn btn-primary">Restart Level</button>
+                <button id="btn-menu-gameover" type="button" class="btn btn-ghost">Main Menu</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== MODAL: LEVEL COMPLETE ==================== -->
+          <div id="modal-complete" class="modal-backdrop">
+            <div class="modal-card modal-compact success-card">
+              <span class="eyebrow">Destination Verified</span>
+              <h3 id="complete-title">Level Complete</h3>
+              <div id="complete-coord-badge" class="complete-coord-badge">Confirmed Coordinates: E3</div>
+              <div id="complete-breakdown" class="complete-breakdown"></div>
+              <div class="modal-stack">
+                <button id="btn-next-level" type="button" class="btn btn-primary">Next Level</button>
+                <button id="btn-replay-level" type="button" class="btn btn-secondary">Replay Level</button>
+                <button id="btn-menu-complete" type="button" class="btn btn-ghost">Main Menu</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== MODAL: FINAL VICTORY ==================== -->
+          <div id="modal-victory" class="modal-backdrop">
+            <div class="modal-card modal-wide victory-card">
+              <div class="victory-crest">★ EXPEDITION COMPLETE ★</div>
+              <h3>You Found the Final Coordinates!</h3>
+              <p class="modal-sub">
+                Congratulations, explorer! You deciphered every ancient clue, navigated every shifting hazard, and unlocked all five destinations.
+              </p>
+              <div id="victory-levels-list" class="victory-levels-list"></div>
+              <div class="victory-total-bar">
+                <span>Total Expedition Score</span>
+                <strong id="victory-total-score">0</strong>
+              </div>
+              <div class="victory-actions">
+                <button id="btn-victory-levels" type="button" class="btn btn-primary">Level Selection</button>
+                <button id="btn-victory-menu" type="button" class="btn btn-secondary">Main Menu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/clues.js"></script>
+  <script src="js/hazards.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
